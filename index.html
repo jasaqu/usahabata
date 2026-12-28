@@ -140,6 +140,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}html{scroll-pa
 <div class="kv" style="margin-top:10px"><span>Keuntungan</span><strong id="b-pv">Rp 0</strong></div>
 <div class="acts"><button id="b-s">Simpan pesanan</button><button class="g" id="b-x" hidden>Batal</button></div>
 <div class="msg" id="b-msg"></div></div>
+<input id="b-q-cari" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cari pesanan" placeholder="🔍 Cari nama, alamat, atau tanggal" style="margin:0 0 12px">
 <div id="b-tb"></div><div class="msg" id="b-e"></div>
 <div class="acts" id="b-pg" hidden><button class="g" id="b-prev" type="button">Sebelumnya</button><span id="b-pi"></span><button class="g" id="b-next" type="button">Berikutnya</button></div>
 <div class="acts" style="margin-top:0"><button id="b-d">⬇ Unduh CSV</button><button class="g" id="b-i">⬆ Impor data</button></div><div class="msg" id="b-dm"></div>
@@ -226,16 +227,19 @@ $("b-m").innerHTML='<option value="">Atau pilih per bulan</option>'+ms.map(m=>`<
 const L=orders.map((o,i)=>[o,i]).filter(([o])=>fM?bm(o)===fM:(!fD||ago(o.t)<fD));let q=0,t=0,p=0,u=0;L.forEach(([o])=>{const r=rr(o);q+=o.q;t+=r.tot;p+=r.pay;u+=r.u});
 let pu=0,hp=false,cl="";if(fM){const pv=pm(fM);cl=mlab(pv);orders.forEach(o=>{if(bm(o)===pv){pu+=rr(o).u;hp=true}})}else if(fD){cl=fD+" hari sebelumnya";orders.forEach(o=>{const a=ago(o.t);if(a>=fD&&a<fD*2){pu+=rr(o).u;hp=true}})}const dd=u-pu;
 $("b-sum").innerHTML='<table class="sum"><caption>Ringkasan pesanan · '+(fM?mlab(fM):fD?fD+" hari terakhir":"Semua")+'</caption>'+[["Jumlah pesanan",L.length],["Total bata (biji)",q.toLocaleString("id-ID")],["Total pembayaran",rp(t)],["Bayar ke produsen dan biaya operasional",rp(p)],["Margin",(t?u/t*100:0).toFixed(1).replace(".",",")+"%"]].concat(cl?[["Dibanding "+cl,hp?(dd>0?"+":"")+rp(dd):"Belum ada data"]]:[]).concat([["Total keuntungan",rp(u)]]).map((x,i,a)=>`<tr${i===a.length-1?' class="tot"':''}><th${i===a.length-1?' class="yl"':''}>${x[0]}</th><td${i===a.length-1?` class="yl ${u>=0?'pos':'neg'}"`:''}>${x[1]}</td></tr>`).join("")+'</table>';
-const pages=Math.max(1,Math.ceil(L.length/PER));if(pg>=pages)pg=pages-1;
-$("b-tb").innerHTML=L.sort((a,b)=>a[0].t<b[0].t?1:a[0].t>b[0].t?-1:b[1]-a[1]).slice(pg*PER,(pg+1)*PER).map(([o,i])=>{const r=rr(o);return`<div class="ord"><div class="oi"><strong>${esc(o.n)}</strong><small>${esc(o.t)} · ${o.q.toLocaleString("id-ID")} biji${o.a?" · "+esc(o.a):""}</small><small>🏷️ Harga jual: ${rp(o.j)}/biji</small><small>🚚 Ongkir: ${rp(o.o)}</small></div><div class="ob"><div class="ou yl ${r.u>=0?"pos":"neg"}"><span>Keuntungan</span> ${rp(r.u)}</div><div class="oa"><button class="g s ic" data-ed="${i}" aria-label="Ubah" title="Ubah">✏️</button><button class="g s ic" data-x="${i}" aria-label="Hapus" title="Hapus">🗑️</button></div></div></div>`}).join("");
-$("b-e").textContent=L.length?"":orders.length?"Tidak ada pesanan dalam periode ini.":"Belum ada pesanan tercatat.";$("b-pg").hidden=pages<2;$("b-pi").textContent="Halaman "+(pg+1)+" dari "+pages;$("b-prev").disabled=pg<=0;$("b-next").disabled=pg>=pages-1}
+const kata=$("b-q-cari").value.toLowerCase().split(/\s+/).filter(Boolean);
+const H=L.filter(([o])=>{const d=String(o.t).split("-"),s=[o.n,o.a,o.t,d[2]+"/"+d[1]+"/"+d[0],+d[2]+" "+BLN[+d[1]-1]+" "+d[0]].join(" ").toLowerCase();return kata.every(k=>s.includes(k))});
+const pages=Math.max(1,Math.ceil(H.length/PER));if(pg>=pages)pg=pages-1;
+$("b-tb").innerHTML=H.sort((a,b)=>a[0].t<b[0].t?1:a[0].t>b[0].t?-1:b[1]-a[1]).slice(pg*PER,(pg+1)*PER).map(([o,i])=>{const r=rr(o);return`<div class="ord"><div class="oi"><strong>${esc(o.n)}</strong><small>${esc(o.t)} · ${o.q.toLocaleString("id-ID")} biji${o.a?" · "+esc(o.a):""}</small><small>🏷️ Harga jual: ${rp(o.j)}/biji</small><small>🚚 Ongkir: ${rp(o.o)}</small></div><div class="ob"><div class="ou yl ${r.u>=0?"pos":"neg"}"><span>Keuntungan</span> ${rp(r.u)}</div><div class="oa"><button class="g s ic" data-ed="${i}" aria-label="Ubah" title="Ubah">✏️</button><button class="g s ic" data-x="${i}" aria-label="Hapus" title="Hapus">🗑️</button></div></div></div>`}).join("");
+$("b-e").textContent=H.length?"":L.length?"Tidak ada pesanan yang cocok dengan pencarian.":orders.length?"Tidak ada pesanan dalam periode ini.":"Belum ada pesanan tercatat.";$("b-pg").hidden=pages<2;$("b-pi").textContent="Halaman "+(pg+1)+" dari "+pages;$("b-prev").disabled=pg<=0;$("b-next").disabled=pg>=pages-1}
+$("b-q-cari").oninput=()=>{pg=0;bl()};
 $("b-f").onclick=e=>{const b=e.target.closest("button");if(!b)return;fD=+b.dataset.d;fM="";pg=0;bl()};
 $("b-m").onchange=()=>{fM=$("b-m").value;fD=0;pg=0;bl()};
 $("b-prev").onclick=()=>{if(pg>0){pg--;bl();$("b-tb").scrollIntoView({block:"start"})}};$("b-next").onclick=()=>{pg++;bl();$("b-tb").scrollIntoView({block:"start"})};
 $("b-tb").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ed!==undefined)be(+b.dataset.ed);else if(b.dataset.x!==undefined&&confirm("Hapus pesanan ini?")){orders.splice(+b.dataset.x,1);sv("ub_orders",orders);if(editB>=0)bx();bl()}};
 $("b-s").onclick=()=>{if(!N("b-q")||!$("b-n").value.trim()){$("b-msg").textContent="Isi nama pembeli dan jumlah pesanan.";return}
 const ob={t:$("b-t").value||new Date().toISOString().slice(0,10),n:$("b-n").value.trim(),a:$("b-a").value.trim(),q:N("b-q"),j:N("b-j"),b:N("b-b"),o:N("b-o"),k:N("b-k")};
-editB>=0?orders[editB]=ob:orders.push(ob);sv("ub_orders",orders);bx();pg=0;bl();$("b-msg").textContent="Pesanan tersimpan."};
+editB>=0?orders[editB]=ob:orders.push(ob);sv("ub_orders",orders);bx();$("b-q-cari").value="";pg=0;bl();$("b-msg").textContent="Pesanan tersimpan."};
 $("b-d").onclick=async()=>{const h="Tanggal,Nama pembeli,Alamat,Jumlah,Harga jual,Harga beli,Total pembayaran,Ongkos kirim,Ongkos kuli,Bayar ke produsen dan biaya operasional,Keuntungan";
 const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
 const csv=[h].concat(orders.map(o=>{const r=rr(o);return[q(o.t),q(o.n),q(o.a),o.q,o.j,o.b,r.tot,o.o,o.k,r.pay,r.u].join(",")})).join("\n");
