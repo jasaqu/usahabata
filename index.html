@@ -2,6 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Usaha Bata</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap">
 <style>
 :root{--bg:#f3f1ee;--sf:#fff;--tx:#1f2a2e;--mu:#6b777b;--ac:#b4432a;--ac2:#1f5f5b;--bd:#ddd8d1;--ok:#1f7a4d;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15191a;--sf:#1e2426;--tx:#ecebe8;--mu:#98a3a6;--ac:#e0735a;--ac2:#5fb5ae;--bd:#333c3f;--ok:#5fd09b;--bad:#ff8a80;color-scheme:dark}}
@@ -83,6 +84,22 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}html{scroll-pa
 #p-nota .card>strong{font-size:1.05rem}#p-nota .acts{margin-top:10px}#p-nota .kv strong{font-variant-numeric:tabular-nums}
 #nt-o{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
 #nt-o .bx{max-width:560px;margin:0 auto}#nt-o img{width:100%;display:block;border-radius:10px;background:#fff}
+
+/* Tampilan menarik: tembok bata */
+:root{--bg:#fff4ec;--sf:#fff;--tx:#33170f;--mu:#7d5a4e;--ac:#c2421c;--ac2:#0d6b5c;--bd:#f0d5c6;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1210;--sf:#2b1c19;--tx:#fbeee8;--mu:#c3a79d;--ac:#ff8a5c;--ac2:#4fd1b5;--bd:#4a302a;--on:#2a0d04;--ok:#5fd09b;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1210;--sf:#2b1c19;--tx:#fbeee8;--mu:#c3a79d;--ac:#ff8a5c;--ac2:#4fd1b5;--bd:#4a302a;--on:#2a0d04;--ok:#5fd09b;--bad:#ff8a80;color-scheme:dark}
+body{font-family:"Nunito",system-ui,sans-serif}
+section>h1{color:#fff;font-size:1.55rem;font-weight:900;background:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2232%22%3E%3Crect width=%2248%22 height=%2232%22 fill=%22%23a83a1e%22/%3E%3Cpath d=%22M0 1H48M0 17H48M12 1V17M36 17V33%22 stroke=%22%23d9775c%22 stroke-width=%222%22/%3E%3C/svg%3E');padding:30px 18px 6px;border-radius:20px 20px 0 0;margin:0;text-shadow:0 2px 4px #3a1006}
+section>h1+.sub{color:#fff;background:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2232%22%3E%3Crect width=%2248%22 height=%2232%22 fill=%22%23a83a1e%22/%3E%3Cpath d=%22M0 1H48M0 17H48M12 1V17M36 17V33%22 stroke=%22%23d9775c%22 stroke-width=%222%22/%3E%3C/svg%3E');background-position:0 -16px;padding:0 18px 26px;border-radius:0 0 20px 20px;margin-bottom:16px;text-shadow:0 1px 3px #3a1006}
+.card,.ord{border-radius:18px;box-shadow:0 6px 18px -12px #7a2a10}
+input,select{border-radius:12px}
+button{border-radius:999px;color:var(--on);font-weight:800}
+.big{font-size:2.6rem;font-weight:900;color:var(--ac)}
+nav{padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:6px;border-radius:22px 22px 0 0}
+nav button{border-radius:16px}
+nav button[aria-selected=true]{background:var(--ac);color:var(--on);box-shadow:none}
+.sum caption{background:#0d6b5c}
 </style></head><body class="lock">
 <div id="auth"><h1 style="font-size:1.5rem;margin:0 0 4px">Usaha Bata</h1><p class="sub">Masuk untuk membuka pembukuan dan ongkos.</p>
 <div class="card"><label style="margin-top:0">Email</label><input id="a-e" type="email" autocomplete="username" inputmode="email"><label>Kata sandi</label><input id="a-p" type="password" autocomplete="current-password">
