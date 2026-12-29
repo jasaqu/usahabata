@@ -100,6 +100,7 @@ nav{padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:6px;border-r
 nav button{border-radius:16px}
 nav button[aria-selected=true]{background:var(--ac);color:var(--on);box-shadow:none}
 .sum caption{background:#0d6b5c}
+.kab summary{cursor:pointer;font-weight:700;padding:12px 0;border-bottom:1px solid var(--bd)}
 </style></head><body class="lock">
 <div id="auth"><h1 style="font-size:1.5rem;margin:0 0 4px">Usaha Bata</h1><p class="sub">Masuk untuk membuka pembukuan dan ongkos.</p>
 <div class="card"><label style="margin-top:0">Email</label><input id="a-e" type="email" autocomplete="username" inputmode="email"><label>Kata sandi</label><input id="a-p" type="password" autocomplete="current-password">
@@ -213,7 +214,14 @@ document.querySelectorAll(".rp").forEach(el=>{if(el.value)el.value=fmtRp(Number(
 $("h-x").onclick=()=>{["h-q","h-j","h-b","h-o","h-k"].forEach(i=>$(i).value="");hit()};
 
 // ongkos
-function ol(){const f=($("o-q").value||"").trim().toLowerCase();const v=areas.map((a,i)=>({a,i})).filter(x=>!f||(x.a.n+" "+x.a.k).toLowerCase().includes(f));$("o-list").innerHTML=v.length?v.map(({a,i})=>`<div class="item"><div><strong>${esc(a.n)}</strong><small>${esc(a.k)}</small></div><div style="text-align:right"><strong>${rp(a.c)}</strong><div style="margin-top:4px"><button class="g s ic" data-e="${i}" aria-label="Ubah" title="Ubah">✏️</button> <button class="g s ic" data-d="${i}" aria-label="Hapus" title="Hapus">🗑️</button></div></div></div>`).join(""):'<div class="msg">'+(areas.length?"Daerah tidak ditemukan.":"Belum ada daerah. Tambah daerah pertama.")+'</div>'}
+const buka=new Set();
+function ol(){const f=($("o-q").value||"").trim().toLowerCase(),G={};
+areas.forEach((a,i)=>{if(f&&!(a.n+" "+a.k).toLowerCase().includes(f))return;const k=(a.k||"").trim()||"Tanpa kabupaten",key=k.toLowerCase();(G[key]=G[key]||{k,v:[]}).v.push({a,i})});
+const item=({a,i})=>`<div class="item"><div><strong>${esc(a.n)}</strong></div><div style="text-align:right"><strong>${rp(a.c)}</strong><div style="margin-top:4px"><button class="g s ic" data-e="${i}" aria-label="Ubah" title="Ubah">✏️</button> <button class="g s ic" data-d="${i}" aria-label="Hapus" title="Hapus">🗑️</button></div></div></div>`;
+const keys=Object.keys(G).sort((x,y)=>x.localeCompare(y,"id"));
+$("o-list").innerHTML=keys.length?keys.map(key=>{const g=G[key];g.v.sort((x,y)=>x.a.n.localeCompare(y.a.n,"id"));
+return `<details class="kab" data-k="${esc(key)}"${f||buka.has(key)?" open":""}><summary>${esc(g.k.replace(/(^|\s)\S/g,c=>c.toUpperCase()))} (${g.v.length})</summary>${g.v.map(item).join("")}</details>`}).join(""):'<div class="msg">'+(areas.length?"Daerah tidak ditemukan.":"Belum ada daerah. Tambah daerah pertama.")+'</div>';
+if(!f)$("o-list").querySelectorAll("details").forEach(d=>d.ontoggle=()=>d.open?buka.add(d.dataset.k):buka.delete(d.dataset.k))}
 $("o-q").oninput=ol;
 $("o-c").oninput=rpInput;
 $("o-list").onclick=e=>{const t=e.target;if(t.dataset.e!==undefined)of(+t.dataset.e);if(t.dataset.d!==undefined&&confirm("Hapus daerah ini?")){areas.splice(+t.dataset.d,1);sv("ub_areas",areas);ol()}};
